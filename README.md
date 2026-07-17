@@ -2,6 +2,8 @@
 
 A Java-based simulation system designed to model an astronomical observatory that tracks, manages, and analyzes various celestial bodies over multiple simulation years. This project demonstrates core Object-Oriented Programming (OOP) concepts, collection management, stream APIs, and state-driven object behaviors.
 
+This repository includes **complete system code, comprehensive technical documentation, and full UML architectural diagrams** detailing the system behavior before testing[cite: 1].
+
 ## 🚀 Key Features
 
 * **Dynamic Simulation Loop:** Simulates yearly celestial changes (`updateYear()`), processing visibility decay and updating risk tracking in a single pass[cite: 2].
@@ -9,6 +11,12 @@ A Java-based simulation system designed to model an astronomical observatory tha
 * **Automated Obsolescence Tracking:** Automatically identifies and removes obsolete celestial bodies from active observation if their visibility score stays strictly below 20 for 3 consecutive years[cite: 2, 3].
 * **Risk Management Evaluation:** Irregular-orbit bodies initially flagged as risky can safely clear their risk status if their visibility consecutively drops for 5 straight years, modeling stabilization[cite: 3].
 * **Analytical Queries:** Built-in metrics to instantly compute average system visibility, identify the overall most visible body, filter high-risk entities, and locate the highest-visibility risk threat[cite: 2].
+
+## 📊 Documentation & Visuals
+
+The project architecture is fully documented to showcase its design patterns and computational logic[cite: 1]:
+* **Architecture Diagram:** Includes a comprehensive UML Class Diagram detailing attributes, methods, types, and class interactions between `Astronomical` and `CelestialBody`[cite: 1].
+* **Technical Report:** A formal documentation file (`ObservatoryDocumentation.docx`) is included, describing the exercise description, method behaviors, and system requirements in detail[cite: 1].
 
 ## 📦 Project Structure & Package Architecture
 
