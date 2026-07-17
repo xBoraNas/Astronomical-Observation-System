@@ -1,0 +1,136 @@
+@startuml
+
+class Astronomical {
+    - yearCounter : int
+    - celestialBodies : CelestialBody[]
+
+    + Astronomical()
+    + registerBody(body : CelestialBody) : void
+    + updateYear() : void
+    + mostVisibleBody() : CelestialBody
+    + riskyBodies() : CelestialBody[]
+    + mostVisibleRiskyBody() : CelestialBody
+    + averageVisibility() : double
+}
+
+class CelestialBody {
+    - celestialName : String
+    - celestialCategory : String
+    - visibilityScore : int
+    - riskStatus : boolean
+    - orbitType : String
+    - lastObservedYear : int
+    - visibilityHistory : int[]
+
+    + CelestialBody(String celestialName, String celestialCategory, int visibilityScore, boolean riskStatus, String orbitType, int lastObservedYear)
+    + getCelestialName() : String
+    + setCelestialName(celestialName : String) : void
+    + getCelestialCategory() : String
+    + setCelestialCategory(celestialCategory : String) : void
+    + getVisibilityScore() : int
+    + isRiskStatus() : boolean
+    + setRiskStatus(riskStatus : boolean) : void
+    + getOrbitType() : String
+    + setOrbitType(orbitType : String) : void
+    + getLastObservedYear() : int
+    + setLastObservedYear(lastObservedYear : int) : void
+    + getVisibilityHistory() : int[]
+    + updateVisibility() : void
+    + isObsolete() : boolean
+    + updateRiskStatus() : void
+    + toString() : String
+}
+
+note right of CelestialBody
+    Constructor:
+        this.celestialName := celestialName
+        this.celestialCategory := celestialCategory
+        this.visibilityScore := visibilityScore
+        this.riskStatus := riskStatus
+        this.orbitType := orbitType
+        this.lastObservedYear := lastObservedYear
+        this.visibilityHistory := new ArrayList<>()
+        this.visibilityHistory.add(visibilityScore)
+
+    updateVisibility():
+        if (this.orbitType.equalsIgnoreCase("elliptical") or this.orbitType.equalsIgnoreCase("irregular")):
+            visibilityScore := Math.max(0, visibilityScore - 5)
+        visibilityHistory.add(visibilityScore)
+
+    isObsolete():
+        if (visibilityHistory.size() < 3):
+            return false
+        size := visibilityHistory.size()
+        return visibilityHistory.get(size-1) < 20 and
+               visibilityHistory.get(size-2) < 20 and
+               visibilityHistory.get(size-3) < 20
+
+    updateRiskStatus():
+        if (not orbitType.equalsIgnoreCase("irregular") or visibilityHistory.size() < 5):
+            return
+        isConstantlyDropping := true
+        size := visibilityHistory.size()
+        for (i = size-1; i > size-5; i--):
+            if (visibilityHistory.get(i) >= visibilityHistory.get(i-1)):
+                isConstantlyDropping = false
+                break
+        if (isConstantlyDropping):
+            this.riskStatus = false
+
+    toString():
+        return "Name: " + celestialName + ", Category: " + celestialCategory +
+               ", Visibility: " + visibilityScore + ", Risk: " + riskStatus
+end note
+
+
+note right of Astronomical
+    registerBody(body):
+        celestialBodies.add(body)
+
+    updateYear():
+        yearCounter++
+        celestialBodies.removeIf(body -> 
+            body.updateVisibility()
+            body.updateRiskStatus()
+            
+            return body.isObsolete())
+            
+        
+
+    mostVisibleBody():
+        if celestialBodies empty:
+            return null
+        mostVisible := celestialBodies.get(0)
+        for CelestialBody cbody in celestialBodies:
+            if cbody.getVisibilityScore() > mostVisible.getVisibilityScore():
+                mostVisible = cbody
+        return mostVisible
+
+    riskyBodies():
+        return celestialBodies.stream()
+               .filter(body -> body.isRiskStatus())
+               .toList()
+
+    mostVisibleRiskyBody():
+        risky := riskyBodies()
+        if risky isEmpty:
+            return null
+        mostVisible = risky.get(0)
+        for CelestialBody body in risky:
+            if body.getVisibilityScore() > mostVisible.getVisibilityScore():
+                mostVisible = body
+        return mostVisible
+
+    averageVisibility():
+        if celestialBodies empty:
+            return 0
+        total := 0
+        for CelestialBody body in celestialBodies
+            total += body.getVisibilityScore()
+        return total / celestialBodies.size()
+end note
+
+Astronomical o-- "0..*" CelestialBody
+
+@enduml
+
